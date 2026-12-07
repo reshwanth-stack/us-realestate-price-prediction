@@ -1,0 +1,9 @@
+node_modules/
+.next/
+.venv/
+__pycache__/
+*.pyc
+kaggle.json
+.kaggle/
+data/raw/
+ml/artefacts/*.joblib

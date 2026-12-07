@@ -1,0 +1,410 @@
+[
+  {
+    "state": "AK",
+    "records": 70,
+    "cities": 1,
+    "zips": 2,
+    "source": "Sold Listings (Demo)",
+    "is_fallback": false
+  },
+  {
+    "state": "AL",
+    "records": 70,
+    "cities": 1,
+    "zips": 2,
+    "source": "Sold Listings (Demo)",
+    "is_fallback": false
+  },
+  {
+    "state": "AR",
+    "records": 70,
+    "cities": 1,
+    "zips": 2,
+    "source": "Sold Listings (Demo)",
+    "is_fallback": false
+  },
+  {
+    "state": "AZ",
+    "records": 70,
+    "cities": 1,
+    "zips": 2,
+    "source": "Sold Listings (Demo)",
+    "is_fallback": false
+  },
+  {
+    "state": "CA",
+    "records": 140,
+    "cities": 2,
+    "zips": 4,
+    "source": "Sold Listings (Demo)",
+    "is_fallback": false
+  },
+  {
+    "state": "CO",
+    "records": 70,
+    "cities": 1,
+    "zips": 2,
+    "source": "Sold Listings (Demo)",
+    "is_fallback": false
+  },
+  {
+    "state": "CT",
+    "records": 70,
+    "cities": 1,
+    "zips": 2,
+    "source": "Sold Listings (Demo)",
+    "is_fallback": false
+  },
+  {
+    "state": "DC",
+    "records": 70,
+    "cities": 1,
+    "zips": 2,
+    "source": "Sold Listings (Demo)",
+    "is_fallback": false
+  },
+  {
+    "state": "DE",
+    "records": 70,
+    "cities": 1,
+    "zips": 2,
+    "source": "Sold Listings (Demo)",
+    "is_fallback": false
+  },
+  {
+    "state": "FL",
+    "records": 140,
+    "cities": 2,
+    "zips": 4,
+    "source": "Sold Listings (Demo)",
+    "is_fallback": false
+  },
+  {
+    "state": "GA",
+    "records": 70,
+    "cities": 1,
+    "zips": 2,
+    "source": "Sold Listings (Demo)",
+    "is_fallback": false
+  },
+  {
+    "state": "HI",
+    "records": 70,
+    "cities": 1,
+    "zips": 2,
+    "source": "Sold Listings (Demo)",
+    "is_fallback": false
+  },
+  {
+    "state": "IA",
+    "records": 70,
+    "cities": 1,
+    "zips": 2,
+    "source": "Sold Listings (Demo)",
+    "is_fallback": false
+  },
+  {
+    "state": "ID",
+    "records": 70,
+    "cities": 1,
+    "zips": 2,
+    "source": "Sold Listings (Demo)",
+    "is_fallback": false
+  },
+  {
+    "state": "IL",
+    "records": 70,
+    "cities": 1,
+    "zips": 2,
+    "source": "Sold Listings (Demo)",
+    "is_fallback": false
+  },
+  {
+    "state": "IN",
+    "records": 70,
+    "cities": 1,
+    "zips": 2,
+    "source": "Sold Listings (Demo)",
+    "is_fallback": false
+  },
+  {
+    "state": "KS",
+    "records": 70,
+    "cities": 1,
+    "zips": 2,
+    "source": "Sold Listings (Demo)",
+    "is_fallback": false
+  },
+  {
+    "state": "KY",
+    "records": 70,
+    "cities": 1,
+    "zips": 2,
+    "source": "Sold Listings (Demo)",
+    "is_fallback": false
+  },
+  {
+    "state": "LA",
+    "records": 70,
+    "cities": 1,
+    "zips": 2,
+    "source": "Sold Listings (Demo)",
+    "is_fallback": false
+  },
+  {
+    "state": "MA",
+    "records": 70,
+    "cities": 1,
+    "zips": 2,
+    "source": "Sold Listings (Demo)",
+    "is_fallback": false
+  },
+  {
+    "state": "MD",
+    "records": 70,
+    "cities": 1,
+    "zips": 2,
+    "source": "Sold Listings (Demo)",
+    "is_fallback": false
+  },
+  {
+    "state": "ME",
+    "records": 70,
+    "cities": 1,
+    "zips": 2,
+    "source": "Sold Listings (Demo)",
+    "is_fallback": false
+  },
+  {
+    "state": "MI",
+    "records": 70,
+    "cities": 1,
+    "zips": 2,
+    "source": "Sold Listings (Demo)",
+    "is_fallback": false
+  },
+  {
+    "state": "MN",
+    "records": 70,
+    "cities": 1,
+    "zips": 2,
+    "source": "Sold Listings (Demo)",
+    "is_fallback": false
+  },
+  {
+    "state": "MO",
+    "records": 70,
+    "cities": 1,
+    "zips": 2,
+    "source": "Sold Listings (Demo)",
+    "is_fallback": false
+  },
+  {
+    "state": "MS",
+    "records": 70,
+    "cities": 1,
+    "zips": 2,
+    "source": "Sold Listings (Demo)",
+    "is_fallback": false
+  },
+  {
+    "state": "MT",
+    "records": 70,
+    "cities": 1,
+    "zips": 2,
+    "source": "Sold Listings (Demo)",
+    "is_fallback": false
+  },
+  {
+    "state": "NC",
+    "records": 70,
+    "cities": 1,
+    "zips": 2,
+    "source": "Sold Listings (Demo)",
+    "is_fallback": false
+  },
+  {
+    "state": "ND",
+    "records": 30,
+    "cities": 1,
+    "zips": 2,
+    "source": "Market Index Fallback",
+    "is_fallback": true
+  },
+  {
+    "state": "NE",
+    "records": 70,
+    "cities": 1,
+    "zips": 2,
+    "source": "Sold Listings (Demo)",
+    "is_fallback": false
+  },
+  {
+    "state": "NH",
+    "records": 70,
+    "cities": 1,
+    "zips": 2,
+    "source": "Sold Listings (Demo)",
+    "is_fallback": false
+  },
+  {
+    "state": "NJ",
+    "records": 70,
+    "cities": 1,
+    "zips": 2,
+    "source": "Sold Listings (Demo)",
+    "is_fallback": false
+  },
+  {
+    "state": "NM",
+    "records": 70,
+    "cities": 1,
+    "zips": 2,
+    "source": "Sold Listings (Demo)",
+    "is_fallback": false
+  },
+  {
+    "state": "NV",
+    "records": 70,
+    "cities": 1,
+    "zips": 2,
+    "source": "Sold Listings (Demo)",
+    "is_fallback": false
+  },
+  {
+    "state": "NY",
+    "records": 70,
+    "cities": 1,
+    "zips": 2,
+    "source": "Sold Listings (Demo)",
+    "is_fallback": false
+  },
+  {
+    "state": "OH",
+    "records": 70,
+    "cities": 1,
+    "zips": 2,
+    "source": "Sold Listings (Demo)",
+    "is_fallback": false
+  },
+  {
+    "state": "OK",
+    "records": 70,
+    "cities": 1,
+    "zips": 2,
+    "source": "Sold Listings (Demo)",
+    "is_fallback": false
+  },
+  {
+    "state": "OR",
+    "records": 70,
+    "cities": 1,
+    "zips": 2,
+    "source": "Sold Listings (Demo)",
+    "is_fallback": false
+  },
+  {
+    "state": "PA",
+    "records": 70,
+    "cities": 1,
+    "zips": 2,
+    "source": "Sold Listings (Demo)",
+    "is_fallback": false
+  },
+  {
+    "state": "RI",
+    "records": 70,
+    "cities": 1,
+    "zips": 2,
+    "source": "Sold Listings (Demo)",
+    "is_fallback": false
+  },
+  {
+    "state": "SC",
+    "records": 70,
+    "cities": 1,
+    "zips": 2,
+    "source": "Sold Listings (Demo)",
+    "is_fallback": false
+  },
+  {
+    "state": "SD",
+    "records": 70,
+    "cities": 1,
+    "zips": 2,
+    "source": "Sold Listings (Demo)",
+    "is_fallback": false
+  },
+  {
+    "state": "TN",
+    "records": 70,
+    "cities": 1,
+    "zips": 2,
+    "source": "Sold Listings (Demo)",
+    "is_fallback": false
+  },
+  {
+    "state": "TX",
+    "records": 70,
+    "cities": 1,
+    "zips": 2,
+    "source": "Sold Listings (Demo)",
+    "is_fallback": false
+  },
+  {
+    "state": "UT",
+    "records": 70,
+    "cities": 1,
+    "zips": 2,
+    "source": "Sold Listings (Demo)",
+    "is_fallback": false
+  },
+  {
+    "state": "VA",
+    "records": 70,
+    "cities": 1,
+    "zips": 2,
+    "source": "Sold Listings (Demo)",
+    "is_fallback": false
+  },
+  {
+    "state": "VT",
+    "records": 30,
+    "cities": 1,
+    "zips": 2,
+    "source": "Market Index Fallback",
+    "is_fallback": true
+  },
+  {
+    "state": "WA",
+    "records": 70,
+    "cities": 1,
+    "zips": 2,
+    "source": "Sold Listings (Demo)",
+    "is_fallback": false
+  },
+  {
+    "state": "WI",
+    "records": 70,
+    "cities": 1,
+    "zips": 2,
+    "source": "Sold Listings (Demo)",
+    "is_fallback": false
+  },
+  {
+    "state": "WV",
+    "records": 70,
+    "cities": 1,
+    "zips": 2,
+    "source": "Sold Listings (Demo)",
+    "is_fallback": false
+  },
+  {
+    "state": "WY",
+    "records": 30,
+    "cities": 1,
+    "zips": 2,
+    "source": "Market Index Fallback",
+    "is_fallback": true
+  }
+]

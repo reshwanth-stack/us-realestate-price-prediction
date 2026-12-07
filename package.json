@@ -1,0 +1,17 @@
+{
+  "name": "us-house-price-estimator",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "concurrently -n \"FRONTEND,BACKEND\" -c \"cyan,green\" \"npm --prefix frontend run dev\" \"C:/Users/reshwanth/AppData/Local/Programs/Python/Python313/python.exe -m uvicorn backend.app.main:app --reload --port 8000\"",
+    "install:frontend": "npm --prefix frontend install",
+    "data:download": "C:/Users/reshwanth/AppData/Local/Programs/Python/Python313/python.exe scripts/download_kaggle.py",
+    "data:prepare": "C:/Users/reshwanth/AppData/Local/Programs/Python/Python313/python.exe scripts/prepare_data.py",
+    "data:coverage": "C:/Users/reshwanth/AppData/Local/Programs/Python/Python313/python.exe scripts/coverage_report.py",
+    "train": "C:/Users/reshwanth/AppData/Local/Programs/Python/Python313/python.exe -m ml.train",
+    "data:all": "npm run data:download && npm run data:prepare && npm run data:coverage && npm run train"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}
