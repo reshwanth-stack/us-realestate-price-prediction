@@ -1,62 +1,75 @@
 """
-Generate data/processed/coverage.csv and print a 51-jurisdiction coverage table.
+Generate data/processed/coverage.csv and print a 50-state coverage summary
+from data/processed/property_estimation.csv and data/processed/city_market_analysis.csv.
 """
 
+import json
 from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parent.parent
 PROCESSED_DIR = ROOT / "data" / "processed"
+CITY_CSV = PROCESSED_DIR / "city_market_analysis.csv"
 LOCATIONS_CSV = PROCESSED_DIR / "locations.csv"
-SOLD_CSV = PROCESSED_DIR / "sold_listings.csv"
+REPORT_JSON = PROCESSED_DIR / "cleaning_report.json"
 COVERAGE_OUT = PROCESSED_DIR / "coverage.csv"
+
+US_50 = [
+    "AL", "AK", "AZ", "AR", "CA", "CO", "CT", "DE", "FL", "GA",
+    "HI", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME", "MD",
+    "MA", "MI", "MN", "MS", "MO", "MT", "NE", "NV", "NH", "NJ",
+    "NM", "NY", "NC", "ND", "OH", "OK", "OR", "PA", "RI", "SC",
+    "SD", "TN", "TX", "UT", "VT", "VA", "WA", "WV", "WI", "WY",
+]
 
 
 def main():
-    if not LOCATIONS_CSV.exists():
-        raise FileNotFoundError(f"Missing {LOCATIONS_CSV}. Run `npm run data:prepare` first.")
+    if not CITY_CSV.exists() or not LOCATIONS_CSV.exists():
+        raise FileNotFoundError("Run `python scripts/prepare_data.py` first.")
 
+    city_df = pd.read_csv(CITY_CSV)
     loc_df = pd.read_csv(LOCATIONS_CSV, dtype={"zip": str})
-    sales_df = pd.read_csv(SOLD_CSV, dtype={"zip": str}) if SOLD_CSV.exists() else pd.DataFrame(
-        columns=["state", "city", "zip", "price", "living_area_sqft", "price_type"]
-    )
-    if not sales_df.empty:
-        sales_df["ppsf"] = sales_df["price"] / sales_df["living_area_sqft"].clip(lower=1)
+    clean_rep = json.loads(REPORT_JSON.read_text(encoding="utf-8")) if REPORT_JSON.exists() else {}
 
     rows = []
-    for st in sorted(loc_df["state_code"].unique()):
-        st_loc = loc_df[loc_df["state_code"] == st]
-        st_sales = sales_df[sales_df["state"] == st] if not sales_df.empty else sales_df
-        n_cities_loc = int(st_loc["city"].nunique())
-        n_cities_sales = int(st_sales["city"].nunique()) if not st_sales.empty else 0
-        n_zips_sales = int(st_sales["zip"].nunique()) if not st_sales.empty else 0
-        sold_cnt = int((st_sales["price_type"] == "sold").sum()) if "price_type" in st_sales.columns and not st_sales.empty else int(len(st_sales))
-        list_cnt = int((st_sales["price_type"] == "listing").sum()) if "price_type" in st_sales.columns and not st_sales.empty else 0
-        total_rows = sold_cnt + list_cnt
-        med_price = round(float(st_sales["price"].median()), 0) if not st_sales.empty else 0.0
-        med_ppsf = round(float(st_sales["ppsf"].median()), 2) if not st_sales.empty else 0.0
+    missing_states = []
+    for st in US_50:
+        st_city = city_df[city_df["state"] == st]
+        st_loc = loc_df[loc_df["state"] == st]
+        total_listings = int(st_city["listings"].sum()) if not st_city.empty else 0
+        for_sale = int(st_city["for_sale_count"].sum()) if not st_city.empty else 0
+        sold = int(st_city["sold_count"].sum()) if not st_city.empty else 0
+        rtb = int(st_city["ready_to_build_count"].sum()) if not st_city.empty else 0
+        n_cities = int(st_city["city"].nunique()) if not st_city.empty else 0
+        n_zips = int(st_loc["zip"].nunique()) if not st_loc.empty else 0
+        med_price = round(float(st_city["median_listing_price"].median()), 0) if not st_city.empty else 0.0
+        med_ppsf = round(float(st_city["median_ppsf"].median()), 2) if not st_city.empty else 0.0
 
-        if total_rows == 0:
-            print(f"WARNING: {st} has 0 sales rows.")
-        elif total_rows < 200:
-            print(f"WARNING: {st} has only {total_rows} rows (<200).")
+        if total_listings == 0:
+            missing_states.append(st)
+            print(f"WARNING: {st} has 0 listings.")
+        elif total_listings < 200:
+            print(f"WARNING: {st} has only {total_listings} listings (<200).")
 
         rows.append({
             "state": st,
-            "cities_in_locations": n_cities_loc,
-            "cities_with_sales": n_cities_sales,
-            "zips_with_sales": n_zips_sales,
-            "sold_rows": sold_cnt,
-            "listing_rows": list_cnt,
-            "total_rows": total_rows,
-            "median_price": med_price,
+            "cities": n_cities,
+            "zips": n_zips,
+            "total_listings": total_listings,
+            "for_sale": for_sale,
+            "sold": sold,
+            "ready_to_build": rtb,
+            "median_listing_price": med_price,
             "median_ppsf": med_ppsf,
         })
 
     cov_df = pd.DataFrame(rows)
     cov_df.to_csv(COVERAGE_OUT, index=False)
-    print(f"\nSaved {COVERAGE_OUT} ({len(cov_df)} jurisdictions):")
-    print(cov_df.to_string(index=False))
+    print(f"\nStates represented: {50 - len(missing_states)}/50 | Missing: {missing_states}")
+    print(f"Total unique cities: {city_df['city'].nunique():,} | Total unique ZIPs: {loc_df['zip'].nunique():,}")
+    if clean_rep.get("excluded_non_us_or_territories"):
+        print(f"Excluded non-US/territories: {clean_rep['excluded_non_us_or_territories']}")
+    print(f"Saved {COVERAGE_OUT}")
 
 
 if __name__ == "__main__":

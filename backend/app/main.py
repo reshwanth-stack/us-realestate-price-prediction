@@ -255,7 +255,8 @@ def estimate(payload: EstimateRequest):
     }])
 
     if art["use_lgb"] and art["model"] is not None:
-        pred = float(np.exp(art["model"].predict(X)[0]))
+        X_model = X[art["feature_cols"]] if "feature_cols" in art else X
+        pred = float(np.exp(art["model"].predict(X_model)[0]))
     else:
         pred = float(local_ppsf * payload.living_area_sqft)
 

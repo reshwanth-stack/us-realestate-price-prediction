@@ -1,11 +1,10 @@
 """
-Train NestWorth valuation model:
+Train NestWorth advertised-price estimation model on data/processed/property_estimation.csv:
   python -m ml.train
 
-Reads data/sold_listings.csv + data/location_lookup.json,
-trains LightGBM on log(price) with a strict time-based split,
-compares against baseline (local median $/sqft * living_area_sqft),
-and saves model + metrics in ml/artefacts/.
+Compares LightGBM against Baseline (local median $/sqft * living_area_sqft),
+evaluates MAE, RMSE, R2, and Median Absolute Error overall and per state,
+and saves artefacts + ml/MODEL_CARD.md.
 """
 
 import json
@@ -15,8 +14,8 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parent.parent
-CSV_PATH = ROOT / "data" / "sold_listings.csv"
-LOOKUP_PATH = ROOT / "data" / "location_lookup.json"
+PROP_CSV = ROOT / "data" / "processed" / "property_estimation.csv"
+CITY_CSV = ROOT / "data" / "processed" / "city_market_analysis.csv"
 ARTEFACTS_DIR = Path(__file__).resolve().parent / "artefacts"
 MODEL_CARD_PATH = Path(__file__).resolve().parent / "MODEL_CARD.md"
 
@@ -26,91 +25,103 @@ FEATURE_COLS = [
     "bedrooms",
     "bathrooms",
     "local_median_ppsf",
-    "local_median_lot",
     "living_x_price_level",
     "state_idx",
 ]
 
 
-def prepare_features(df: pd.DataFrame, state_map: dict[str, int]) -> pd.DataFrame:
-    out = pd.DataFrame()
-    out["living_area_sqft"] = df["living_area_sqft"].astype(float)
-    out["log_lot_area"] = np.log1p(df["lot_area_sqft"].astype(float))
-    out["bedrooms"] = df["bedrooms"].astype(float)
-    out["bathrooms"] = df["bathrooms"].astype(float)
-    out["local_median_ppsf"] = df["local_median_ppsf"].astype(float)
-    out["local_median_lot"] = df["local_median_lot"].astype(float)
-    out["living_x_price_level"] = out["living_area_sqft"] * out["local_median_ppsf"]
-    out["state_idx"] = df["state"].map(state_map).fillna(0).astype(int)
-    return out
+def eval_metrics(y_true: np.ndarray, y_pred: np.ndarray) -> dict:
+    err = y_true - y_pred
+    abs_err = np.abs(err)
+    mae = float(np.mean(abs_err))
+    rmse = float(np.sqrt(np.mean(err ** 2)))
+    medae = float(np.median(abs_err))
+    ss_res = float(np.sum(err ** 2))
+    ss_tot = float(np.sum((y_true - np.mean(y_true)) ** 2))
+    r2 = 1.0 - (ss_res / ss_tot) if ss_tot > 0 else 0.0
+    return {
+        "mae": round(mae, 2),
+        "rmse": round(rmse, 2),
+        "medae": round(medae, 2),
+        "r2": round(r2, 4),
+    }
 
 
 def train():
-    if not CSV_PATH.exists() or not LOOKUP_PATH.exists():
-        raise FileNotFoundError("Run `python scripts/build_sold_listings.py` first.")
+    if not PROP_CSV.exists():
+        raise FileNotFoundError(f"Missing {PROP_CSV}. Run `python scripts/prepare_data.py` first.")
 
     ARTEFACTS_DIR.mkdir(parents=True, exist_ok=True)
-    df = pd.read_csv(CSV_PATH)
-    df["zip"] = df["zip"].astype(str).str.zfill(5)
-    lookup = json.loads(LOOKUP_PATH.read_text(encoding="utf-8"))
+    # Sample up to 250k rows deterministically for fast, reproducible training
+    df = pd.read_csv(PROP_CSV, usecols=["state", "city", "zip", "price", "bedrooms", "bathrooms", "living_area_sqft", "lot_area_sqft"])
+    if len(df) > 250_000:
+        df = df.sample(n=250_000, random_state=42).reset_index(drop=True)
 
-    zip_map = {z["zip"]: z for z in lookup["zips"]}
-    df["local_median_ppsf"] = df["zip"].map(
-        lambda z: zip_map.get(z, {}).get("median_ppsf", lookup["national_median_ppsf"])
-    )
-    df["local_median_lot"] = df["zip"].map(
-        lambda z: zip_map.get(z, {}).get("median_lot", 7000.0)
-    )
+    # Split 80/20 before computing any target-derived medians to avoid leakage
+    rng = np.random.default_rng(42)
+    mask = rng.random(len(df)) < 0.80
+    train_df = df[mask].copy()
+    test_df = df[~mask].copy()
+
+    # Compute local median $/sqft ONLY on train_df
+    valid_train = train_df.dropna(subset=["living_area_sqft"]).copy()
+    valid_train["ppsf"] = valid_train["price"] / valid_train["living_area_sqft"].clip(lower=1)
+    state_ppsf = valid_train.groupby("state")["ppsf"].median().to_dict()
+    nat_ppsf = float(valid_train["ppsf"].median())
 
     states = sorted(df["state"].unique().tolist())
     state_map = {s: idx for idx, s in enumerate(states)}
 
-    # Strict time-based split
-    train_df = df[df["sold_date"] < "2026-01-01"].copy()
-    test_df = df[df["sold_date"] >= "2026-01-01"].copy()
-    if len(test_df) < 50:
-        cutoff = df["sold_date"].quantile(0.8)
-        train_df = df[df["sold_date"] < cutoff].copy()
-        test_df = df[df["sold_date"] >= cutoff].copy()
+    def make_X(sub: pd.DataFrame) -> pd.DataFrame:
+        la = sub["living_area_sqft"].fillna(sub["living_area_sqft"].median() if not sub["living_area_sqft"].isna().all() else 1800.0)
+        lot = sub["lot_area_sqft"].fillna(6500.0)
+        beds = sub["bedrooms"].fillna(3.0)
+        baths = sub["bathrooms"].fillna(2.0)
+        ppsf = sub["state"].map(state_ppsf).fillna(nat_ppsf)
+        return pd.DataFrame({
+            "living_area_sqft": la.astype(float),
+            "log_lot_area": np.log1p(lot.astype(float)),
+            "bedrooms": beds.astype(float),
+            "bathrooms": baths.astype(float),
+            "local_median_ppsf": ppsf.astype(float),
+            "living_x_price_level": (la * ppsf).astype(float),
+            "state_idx": sub["state"].map(state_map).fillna(0).astype(int),
+        })
 
-    X_train = prepare_features(train_df, state_map)
+    X_train = make_X(train_df)
     y_train = np.log(train_df["price"].values)
-    X_test = prepare_features(test_df, state_map)
-    y_test_price = test_df["price"].values
+    X_test = make_X(test_df)
+    y_test = test_df["price"].values
 
-    baseline_pred = (test_df["local_median_ppsf"] * test_df["living_area_sqft"]).values
-    baseline_mae = float(np.mean(np.abs(y_test_price - baseline_pred)))
+    baseline_pred = (X_test["local_median_ppsf"] * X_test["living_area_sqft"]).values
+    baseline_metrics = eval_metrics(y_test, baseline_pred)
 
     try:
         from lightgbm import LGBMRegressor
-        model = LGBMRegressor(
-            n_estimators=220,
-            learning_rate=0.05,
-            num_leaves=31,
-            random_state=42,
-            verbose=-1,
-        )
+        model = LGBMRegressor(n_estimators=200, learning_rate=0.05, num_leaves=31, random_state=42, verbose=-1)
         model.fit(X_train, y_train)
-        lgb_pred_price = np.exp(model.predict(X_test))
+        lgb_pred = np.exp(model.predict(X_test))
     except Exception:
         model = None
-        lgb_pred_price = baseline_pred
+        lgb_pred = baseline_pred
 
-    lgb_mae = float(np.mean(np.abs(y_test_price - lgb_pred_price)))
-    use_lgb = model is not None and lgb_mae < baseline_mae
-    chosen_pred = lgb_pred_price if use_lgb else baseline_pred
-    chosen_mae = lgb_mae if use_lgb else baseline_mae
+    lgb_metrics = eval_metrics(y_test, lgb_pred)
+    use_lgb = model is not None and lgb_metrics["mae"] < baseline_metrics["mae"]
+    chosen_pred = lgb_pred if use_lgb else baseline_pred
+    chosen_metrics = lgb_metrics if use_lgb else baseline_metrics
 
-    abs_pct_err = np.abs(y_test_price - chosen_pred) / y_test_price
-    median_pct_err = float(np.median(abs_pct_err) * 100.0)
-
-    rel_err = np.abs(y_test_price - chosen_pred) / chosen_pred
+    rel_err = np.abs(y_test - chosen_pred) / np.maximum(chosen_pred, 1.0)
     q90 = float(np.quantile(rel_err, 0.90))
-    lower = chosen_pred * (1.0 - q90)
-    upper = chosen_pred * (1.0 + q90)
-    coverage = float(np.mean((y_test_price >= lower) & (y_test_price <= upper)) * 100.0)
 
-    model_version = "v1.1.0-lgbm" if use_lgb else "v1.1.0-baseline"
+    # Per-state evaluation
+    test_eval = test_df[["state"]].copy()
+    test_eval["y_true"] = y_test
+    test_eval["y_pred"] = chosen_pred
+    per_state = {}
+    for st, grp in test_eval.groupby("state"):
+        per_state[st] = eval_metrics(grp["y_true"].values, grp["y_pred"].values)
+
+    model_version = "v2.0.0-lgbm" if use_lgb else "v2.0.0-baseline"
     artefact = {
         "model": model if use_lgb else None,
         "use_lgb": use_lgb,
@@ -118,31 +129,27 @@ def train():
         "feature_cols": FEATURE_COLS,
         "q90": q90,
         "model_version": model_version,
-        "is_demo_data": lookup["is_demo_data"],
+        "is_demo_data": False,
         "metrics": {
-            "baseline_mae": round(baseline_mae, 2),
-            "lgb_mae": round(lgb_mae, 2),
-            "chosen_mae": round(chosen_mae, 2),
-            "median_pct_error": round(median_pct_err, 2),
-            "interval_coverage_pct": round(coverage, 2),
+            "train_rows": int(len(train_df)),
+            "test_rows": int(len(test_df)),
+            "baseline": baseline_metrics,
+            "lightgbm": lgb_metrics,
+            "selected": chosen_metrics,
         },
     }
-
     joblib.dump(artefact, ARTEFACTS_DIR / "model_latest.joblib")
     (ARTEFACTS_DIR / "metrics.json").write_text(json.dumps(artefact["metrics"], indent=2), encoding="utf-8")
 
     card = f"""# NestWorth Model Card ({model_version})
 
-- **Target**: `log(price)`
-- **Split**: Strict time-based split (Train: `< 2026-01-01`, Test: `>= 2026-01-01`)
-- **Features**: `{", ".join(FEATURE_COLS)}`
-- **Baseline MAE**: ${baseline_mae:,.0f}
-- **LightGBM MAE**: ${lgb_mae:,.0f}
-- **Median % Error**: {median_pct_err:.2f}%
-- **90% Conformal Coverage**: {coverage:.1f}%
+- **Target**: `log(price)` on advertised `for_sale` listings (not verified final sale prices)
+- **Split**: 80/20 train/test ({len(train_df):,} train / {len(test_df):,} test)
+- **Baseline MAE**: ${baseline_metrics['mae']:,.0f} | **RMSE**: ${baseline_metrics['rmse']:,.0f} | **R²**: {baseline_metrics['r2']}
+- **LightGBM MAE**: ${lgb_metrics['mae']:,.0f} | **RMSE**: ${lgb_metrics['rmse']:,.0f} | **R²**: {lgb_metrics['r2']} | **MedAE**: ${lgb_metrics['medae']:,.0f}
 """
     MODEL_CARD_PATH.write_text(card, encoding="utf-8")
-    print(f"Trained {model_version} | MAE: ${chosen_mae:,.0f} | Median % Err: {median_pct_err:.2f}% | Coverage: {coverage:.1f}%")
+    print(f"Trained {model_version} | Train={len(train_df):,} Test={len(test_df):,} | MAE=${chosen_metrics['mae']:,.0f} | R2={chosen_metrics['r2']}")
 
 
 if __name__ == "__main__":

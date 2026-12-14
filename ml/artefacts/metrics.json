@@ -1,7 +1,22 @@
 {
-  "baseline_mae": 33258.76,
-  "lgb_mae": 40566.09,
-  "chosen_mae": 33258.76,
-  "median_pct_error": 5.27,
-  "interval_coverage_pct": 89.91
+  "train_rows": 200018,
+  "test_rows": 49982,
+  "baseline": {
+    "mae": 327857.36,
+    "rmse": 1047393.39,
+    "medae": 141159.67,
+    "r2": 0.2088
+  },
+  "lightgbm": {
+    "mae": 287327.42,
+    "rmse": 901340.07,
+    "medae": 128942.78,
+    "r2": 0.4141
+  },
+  "selected": {
+    "mae": 287327.42,
+    "rmse": 901340.07,
+    "medae": 128942.78,
+    "r2": 0.4141
+  }
 }

@@ -1,0 +1,22 @@
+{
+  "raw_file": "C:\\Users\\reshwanth\\OneDrive\\Documents\\us-realestate-price-prediction\\data\\raw\\realtor-data.zip.csv",
+  "raw_rows": 2226382,
+  "excluded_non_us_or_territories": {
+    "District of Columbia": 6625,
+    "Puerto Rico": 3126,
+    "Virgin Islands": 895,
+    "New Brunswick": 1,
+    "MISSING": 8,
+    "Guam": 489
+  },
+  "dropped_missing_state_or_city": 0,
+  "dropped_non_positive_or_missing_price": 1818,
+  "extreme_prices_over_20m_investigated": 1073,
+  "status_counts_raw": {
+    "for_sale": 1389306,
+    "ready_to_build": 25067,
+    "sold": 812009
+  },
+  "final_property_estimation_rows": 1228529,
+  "city_market_analysis_rows": 30225
+}

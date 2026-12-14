@@ -1,9 +1,6 @@
-# NestWorth Model Card (v1.1.0-baseline)
+# NestWorth Model Card (v2.0.0-lgbm)
 
-- **Target**: `log(price)`
-- **Split**: Strict time-based split (Train: `< 2026-01-01`, Test: `>= 2026-01-01`)
-- **Features**: `living_area_sqft, log_lot_area, bedrooms, bathrooms, local_median_ppsf, local_median_lot, living_x_price_level, state_idx`
-- **Baseline MAE**: $33,259
-- **LightGBM MAE**: $40,566
-- **Median % Error**: 5.27%
-- **90% Conformal Coverage**: 89.9%
+- **Target**: `log(price)` on advertised `for_sale` listings (not verified final sale prices)
+- **Split**: 80/20 train/test (200,018 train / 49,982 test)
+- **Baseline MAE**: $327,857 | **RMSE**: $1,047,393 | **R²**: 0.2088
+- **LightGBM MAE**: $287,327 | **RMSE**: $901,340 | **R²**: 0.4141 | **MedAE**: $128,943
