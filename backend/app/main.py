@@ -9,9 +9,9 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field, model_validator
 
 ROOT = Path(__file__).resolve().parent.parent.parent
-CSV_PATH = ROOT / "data" / "sold_listings.csv"
-LOOKUP_PATH = ROOT / "data" / "location_lookup.json"
-COVERAGE_PATH = ROOT / "data" / "coverage_report.json"
+CSV_PATH = ROOT / "data" / "processed" / "sold_listings.csv"
+CITY_PATH = ROOT / "data" / "processed" / "city_market_analysis.csv"
+COVERAGE_PATH = ROOT / "data" / "processed" / "coverage.csv"
 ARTEFACT_PATH = ROOT / "ml" / "artefacts" / "model_latest.joblib"
 
 STATE_NAMES = {
@@ -33,12 +33,51 @@ app_state: dict = {"artefact": None, "lookup": None, "df": None}
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    if LOOKUP_PATH.exists():
-        app_state["lookup"] = json.loads(LOOKUP_PATH.read_text(encoding="utf-8"))
     if CSV_PATH.exists():
-        df = pd.read_csv(CSV_PATH)
+        df = pd.read_csv(CSV_PATH, dtype={"zip": str})
         df["zip"] = df["zip"].astype(str).str.zfill(5)
         app_state["df"] = df
+        df["ppsf"] = df["price"] / df["living_area_sqft"].clip(lower=1)
+        zip_stats = (
+            df.groupby(["state", "city", "zip"])
+            .agg(count=("price", "count"), median_price=("price", "median"), median_ppsf=("ppsf", "median"), median_lot=("lot_area_sqft", "median"))
+            .reset_index()
+            .sort_values(["state", "city", "count"], ascending=[True, True, False])
+        )
+    else:
+        zip_stats = pd.DataFrame(columns=["state", "city", "zip", "count", "median_price", "median_ppsf", "median_lot"])
+
+    if CITY_PATH.exists():
+        cdf = pd.read_csv(CITY_PATH)
+        city_stats = cdf.rename(columns={"listings": "count", "median_listing_price": "median_price"})[
+            ["state", "city", "count", "median_price", "median_ppsf"]
+        ].fillna(0)
+        state_stats = (
+            city_stats.groupby("state")
+            .agg(count=("count", "sum"), median_price=("median_price", "median"), median_ppsf=("median_ppsf", "median"))
+            .reset_index()
+        )
+        loc_path = ROOT / "data" / "processed" / "locations.csv"
+        if loc_path.exists():
+            ldf = pd.read_csv(loc_path, dtype={"zip": str})
+            ldf["zip"] = ldf["zip"].astype(str).str.zfill(5)
+            merged_zips = ldf[["state", "city", "zip"]].merge(
+                zip_stats, on=["state", "city", "zip"], how="left"
+            ).fillna({"count": 0, "median_price": 0, "median_ppsf": 0, "median_lot": 6500})
+            zips_records = merged_zips.sort_values(["state", "city", "count"], ascending=[True, True, False]).to_dict(orient="records")
+        else:
+            zips_records = zip_stats.to_dict(orient="records")
+        app_state["lookup"] = {
+            "is_demo_data": False,
+            "total_records": int(city_stats["count"].sum()),
+            "date_range": "Real Kaggle Dataset",
+            "active_markets": int(len(city_stats)),
+            "national_median_price": round(float(city_stats["median_price"].median()), 0),
+            "national_median_ppsf": round(float(city_stats["median_ppsf"].median()), 2),
+            "zips": zips_records,
+            "cities": city_stats.to_dict(orient="records"),
+            "states": state_stats.to_dict(orient="records"),
+        }
     if ARTEFACT_PATH.exists():
         app_state["artefact"] = joblib.load(ARTEFACT_PATH)
     yield
@@ -300,6 +339,8 @@ def get_comps(payload: EstimateRequest):
         sub = df[(df["state"] == payload.state.upper()) & (df["city"].str.lower() == payload.city.lower())].copy()
     if len(sub) < 5:
         sub = df[df["state"] == payload.state.upper()].copy()
+    if len(sub) < 5:
+        sub = df.copy()
 
     sub["sim_dist"] = (
         (sub["living_area_sqft"] - payload.living_area_sqft).abs() / 500.0
@@ -311,13 +352,13 @@ def get_comps(payload: EstimateRequest):
     for _, r in comps.iterrows():
         sim_score = max(60, min(99, int(round(100 - r["sim_dist"] * 8))))
         records.append({
-            "sold_date": r["sold_date"],
+            "sold_date": str(r["sold_date"]) if pd.notna(r["sold_date"]) else "",
             "price": float(r["price"]),
-            "bedrooms": int(r["bedrooms"]),
-            "bathrooms": float(r["bathrooms"]),
-            "living_area_sqft": float(r["living_area_sqft"]),
-            "lot_area_sqft": float(r["lot_area_sqft"]),
-            "zip": r["zip"],
+            "bedrooms": int(r["bedrooms"]) if pd.notna(r["bedrooms"]) else 3,
+            "bathrooms": float(r["bathrooms"]) if pd.notna(r["bathrooms"]) else 2.0,
+            "living_area_sqft": float(r["living_area_sqft"]) if pd.notna(r["living_area_sqft"]) else 1800.0,
+            "lot_area_sqft": float(r["lot_area_sqft"]) if pd.notna(r["lot_area_sqft"]) else 6500.0,
+            "zip": str(r["zip"]),
             "similarity_pct": sim_score,
         })
     return {"count": len(records), "comps": records}
