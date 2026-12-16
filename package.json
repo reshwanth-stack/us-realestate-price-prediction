@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "dev": "concurrently -n \"FRONTEND,BACKEND\" -c \"cyan,green\" \"npm --prefix frontend run dev\" \"C:/Users/reshwanth/AppData/Local/Programs/Python/Python313/python.exe -m uvicorn backend.app.main:app --reload --port 8000\"",
+    "dev": "concurrently -n \"FRONTEND,BACKEND\" -c \"cyan,green\" \"npm --prefix frontend run dev\" \"C:/Users/reshwanth/AppData/Local/Programs/Python/Python313/python.exe -m uvicorn backend.app.main:app --reload --host 0.0.0.0 --port 8000\"",
     "install:frontend": "npm --prefix frontend install",
     "data:download": "C:/Users/reshwanth/AppData/Local/Programs/Python/Python313/python.exe scripts/download_kaggle.py",
     "data:prepare": "C:/Users/reshwanth/AppData/Local/Programs/Python/Python313/python.exe scripts/prepare_data.py",
