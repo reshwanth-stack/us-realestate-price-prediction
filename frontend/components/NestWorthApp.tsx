@@ -502,7 +502,7 @@ export function NestWorthApp() {
                         <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
                         <XAxis dataKey="state" fontSize={11} />
                         <YAxis fontSize={11} tickFormatter={(v) => `$${Math.round(v / 1000)}k`} />
-                        <Tooltip formatter={(v: number) => [fmtUSD(v), "Typical price"]} />
+                        <Tooltip formatter={(v) => [typeof v === "number" ? fmtUSD(v) : String(v ?? "—"), "Typical price"]} />
                         <Bar dataKey="median_price" fill="#1E40AF" radius={[4, 4, 0, 0]} />
                       </BarChart>
                     </ResponsiveContainer>
@@ -517,7 +517,7 @@ export function NestWorthApp() {
                         <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
                         <XAxis dataKey="state" fontSize={11} />
                         <YAxis fontSize={11} tickFormatter={(v) => `$${Math.round(v / 1000)}k`} />
-                        <Tooltip formatter={(v: number) => [fmtUSD(v), "Typical price"]} />
+                        <Tooltip formatter={(v) => [typeof v === "number" ? fmtUSD(v) : String(v ?? "—"), "Typical price"]} />
                         <Bar dataKey="median_price" fill="#F59E0B" radius={[4, 4, 0, 0]} />
                       </BarChart>
                     </ResponsiveContainer>
@@ -842,7 +842,7 @@ export function NestWorthApp() {
                             <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
                             <XAxis dataKey="label" fontSize={11} />
                             <YAxis fontSize={11} tickFormatter={(v) => `$${Math.round(v / 1000)}k`} />
-                            <Tooltip formatter={(v: number) => [fmtUSD(v), "Typical value"]} />
+                            <Tooltip formatter={(v) => [typeof v === "number" ? fmtUSD(v) : String(v ?? "—"), "Typical value"]} />
                             <Bar dataKey="value" radius={[6, 6, 0, 0]}>
                               {result.benchmarks.map((_, idx) => (
                                 <Cell key={idx} fill={idx === 0 ? "#1E40AF" : "#94a3b8"} />
@@ -877,7 +877,7 @@ export function NestWorthApp() {
                               <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
                               <XAxis dataKey="sqft" fontSize={11} />
                               <YAxis fontSize={11} tickFormatter={(v) => `$${Math.round(v / 1000)}k`} />
-                              <Tooltip formatter={(v: number) => [fmtUSD(v), "Estimate"]} />
+                              <Tooltip formatter={(v) => [typeof v === "number" ? fmtUSD(v) : String(v ?? "—"), "Estimate"]} />
                               <Line type="monotone" dataKey="price" stroke="#1E40AF" strokeWidth={2.5} dot={{ r: 4 }} />
                             </LineChart>
                           </ResponsiveContainer>
@@ -917,7 +917,7 @@ export function NestWorthApp() {
                               <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
                               <XAxis type="number" dataKey="living_area_sqft" name="Sq Ft" fontSize={11} />
                               <YAxis type="number" dataKey="price" name="Price" fontSize={11} tickFormatter={(v) => `$${Math.round(v / 1000)}k`} />
-                              <Tooltip formatter={(v: number, name: string) => [name === "Price" ? fmtUSD(v) : v, name]} />
+                              <Tooltip formatter={(v, name) => [name === "Price" && typeof v === "number" ? fmtUSD(v) : String(v ?? "—"), String(name ?? "")]} />
                               <Scatter name="Similar Homes" data={comps} fill="#94a3b8" />
                               <Scatter name="Your Home" data={[{ living_area_sqft: Number(livingArea), price: result.estimated_price }]} fill="#F59E0B" />
                             </ScatterChart>
