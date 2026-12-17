@@ -1,0 +1,13 @@
+[Unit]
+Description=NestWorth FastAPI Backend
+After=network.target
+
+[Service]
+User=ubuntu
+WorkingDirectory=/home/ubuntu/us-realestate-price-prediction
+ExecStart=/home/ubuntu/us-realestate-price-prediction/.venv/bin/python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000 --workers 1
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

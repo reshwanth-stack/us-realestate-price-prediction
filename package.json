@@ -4,11 +4,12 @@
   "private": true,
   "scripts": {
     "dev": "concurrently -n \"FRONTEND,BACKEND\" -c \"cyan,green\" \"npm --prefix frontend run dev\" \"C:/Users/reshwanth/AppData/Local/Programs/Python/Python313/python.exe -m uvicorn backend.app.main:app --reload --host 0.0.0.0 --port 8000\"",
+    "start:ubuntu": "concurrently -n \"FRONTEND,BACKEND\" -c \"cyan,green\" \"npm --prefix frontend run start\" \".venv/bin/python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000 --workers 1\"",
     "install:frontend": "npm --prefix frontend install",
-    "data:download": "C:/Users/reshwanth/AppData/Local/Programs/Python/Python313/python.exe scripts/download_kaggle.py",
-    "data:prepare": "C:/Users/reshwanth/AppData/Local/Programs/Python/Python313/python.exe scripts/prepare_data.py",
-    "data:coverage": "C:/Users/reshwanth/AppData/Local/Programs/Python/Python313/python.exe scripts/coverage_report.py",
-    "train": "C:/Users/reshwanth/AppData/Local/Programs/Python/Python313/python.exe -m ml.train",
+    "data:download": ".venv/bin/python scripts/download_kaggle.py",
+    "data:prepare": ".venv/bin/python scripts/prepare_data.py",
+    "data:coverage": ".venv/bin/python scripts/coverage_report.py",
+    "train": ".venv/bin/python -m ml.train",
     "data:all": "npm run data:download && npm run data:prepare && npm run data:coverage && npm run train"
   },
   "devDependencies": {

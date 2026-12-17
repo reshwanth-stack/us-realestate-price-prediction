@@ -36,6 +36,10 @@ import {
 const getApiBase = () => {
   if (process.env.NEXT_PUBLIC_API_URL) return process.env.NEXT_PUBLIC_API_URL;
   if (typeof window !== "undefined") {
+    // Behind Nginx (port 80/443), use same-origin /api/v1/*
+    if (window.location.port === "" || window.location.port === "80" || window.location.port === "443") {
+      return "";
+    }
     return `${window.location.protocol}//${window.location.hostname}:8000`;
   }
   return "http://localhost:8000";

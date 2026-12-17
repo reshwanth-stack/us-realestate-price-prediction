@@ -1,0 +1,14 @@
+[Unit]
+Description=NestWorth Next.js Frontend
+After=network.target nestworth-backend.service
+
+[Service]
+User=ubuntu
+WorkingDirectory=/home/ubuntu/us-realestate-price-prediction/frontend
+ExecStart=/usr/bin/npm run start
+Restart=always
+RestartSec=5
+Environment=NODE_ENV=production
+
+[Install]
+WantedBy=multi-user.target
